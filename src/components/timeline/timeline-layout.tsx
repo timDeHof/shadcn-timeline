@@ -42,6 +42,7 @@ export const TimelineLayout = ({
             title={item.title}
             description={item.description}
             icon={typeof item.icon === 'function' ? item.icon() : item.icon || customIcon}
+            status={item.status}
             iconColor={item.color || iconColor}
             connectorColor={item.color || connectorColor}
             showConnector={index !== items.length - 1}
