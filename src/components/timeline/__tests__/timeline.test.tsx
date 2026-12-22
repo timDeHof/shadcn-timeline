@@ -181,7 +181,7 @@ describe('TimelineLayout', () => {
       />,
     );
 
-    const iconContainer = container.querySelector('.text-destructive-foreground');
+    const iconContainer = container.querySelector('.bg-accent.text-accent-foreground');
     expect(iconContainer).toBeInTheDocument();
   });
 
@@ -193,6 +193,20 @@ describe('TimelineLayout', () => {
     );
 
     expect(container.querySelector('.rounded-full.ring-8')).toHaveClass('bg-muted');
+  });
+
+  it('passes item loading and error states through', () => {
+    render(
+      <TimelineLayout
+        items={[
+          { id: 1, date: '2024-01-01', title: 'a', description: 'd', loading: true },
+          { id: 2, date: '2024-01-02', title: 'b', description: 'd', error: 'Failed to load' },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Failed to load');
   });
 
   it('handles animation prop', () => {
