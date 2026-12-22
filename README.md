@@ -101,7 +101,7 @@ export default function Example() {
 
 ## Server-Side Rendering
 
-The component is fully SSR compatible and handles hydration properly. Date formatting is handled on the client side to prevent hydration mismatches.
+The component is SSR compatible. `TimelineTime` formats dates during render in UTC by default, so the server and the browser produce the same text and hydration does not mismatch. To show a different time zone, pass `timeZone` in `format`. If that zone depends on the viewer, the server output can differ from the browser's.
 
 ## Development
 

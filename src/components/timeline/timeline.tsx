@@ -51,8 +51,8 @@ const Timeline = React.forwardRef<HTMLOListElement, TimelineProps>(
         aria-label="Timeline"
         className={cn(
           timelineVariants({ size }),
-          'relative min-h-[600px] w-full max-w-2xl mx-auto py-8',
-          className
+          'relative mx-auto min-h-[600px] w-full max-w-2xl py-8',
+          className,
         )}
         {...props}
       >
@@ -132,10 +132,7 @@ const TimelineItem = React.forwardRef<HTMLLIElement, TimelineItemProps>(
     },
     ref,
   ) => {
-    const commonClassName = cn(
-      'relative w-full mb-8 last:mb-0',
-      className,
-    );
+    const commonClassName = cn('relative w-full mb-8 last:mb-0', className);
 
     // Loading State
     if (loading) {
@@ -207,12 +204,12 @@ const TimelineItem = React.forwardRef<HTMLLIElement, TimelineItemProps>(
 
     const content = (
       <div
-        className="grid grid-cols-[1fr_auto_1fr] gap-4 items-start"
+        className="grid grid-cols-[1fr_auto_1fr] items-start gap-4"
         {...(status === 'in-progress' ? { 'aria-current': 'step' } : {})}
       >
         {/* Date */}
         <div className="flex flex-col justify-start pt-1">
-          <TimelineTime className="text-right pr-4">{date}</TimelineTime>
+          <TimelineTime className="pr-4 text-right">{date}</TimelineTime>
         </div>
 
         {/* Timeline dot and connector */}
@@ -220,9 +217,7 @@ const TimelineItem = React.forwardRef<HTMLLIElement, TimelineItemProps>(
           <div className="relative z-10">
             <TimelineIcon icon={icon} color={iconColor} status={status} iconSize={iconsize} />
           </div>
-          {showConnector && (
-            <div className="h-16 w-0.5 bg-border mt-2" />
-          )}
+          {showConnector && <div className="mt-2 h-16 w-0.5 bg-border" />}
         </div>
 
         {/* Content */}
@@ -288,27 +283,37 @@ const defaultDateFormat: Intl.DateTimeFormatOptions = {
 
 const TimelineTime = React.forwardRef<HTMLTimeElement, TimelineTimeProps>(
   ({ className, date, format, children, ...props }, ref) => {
+    // An ISO date-time without an offset parses in the local zone, so read it as UTC instead.
+    const dateObj = date
+      ? new Date(
+          typeof date === 'string' && /T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(date)
+            ? `${date}Z`
+            : date,
+        )
+      : undefined;
+    const isValid = dateObj !== undefined && !isNaN(dateObj.getTime());
+
     const formattedDate = React.useMemo(() => {
-      if (!date) return '';
+      if (!isValid) return '';
 
       try {
-        const dateObj = new Date(date);
-        if (isNaN(dateObj.getTime())) return '';
-
+        // UTC keeps server and browser output identical, avoiding hydration mismatches.
         return new Intl.DateTimeFormat('en-US', {
           ...defaultDateFormat,
+          timeZone: 'UTC',
           ...format,
         }).format(dateObj);
       } catch (error) {
         console.error('Error formatting date:', error);
         return '';
       }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [date, format]);
 
     return (
       <time
         ref={ref}
-        dateTime={date ? new Date(date).toISOString() : undefined}
+        dateTime={isValid ? dateObj.toISOString() : undefined}
         className={cn('text-sm font-medium tracking-tight text-muted-foreground', className)}
         {...props}
       >
@@ -399,7 +404,7 @@ const TimelineIcon = ({
   return (
     <div
       className={cn(
-        'relative flex items-center justify-center rounded-full ring-8 ring-background shadow-sm',
+        'relative flex items-center justify-center rounded-full shadow-sm ring-8 ring-background',
         sizeClasses[iconSize],
         colorClasses[color],
       )}

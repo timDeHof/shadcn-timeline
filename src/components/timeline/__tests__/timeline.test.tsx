@@ -38,6 +38,23 @@ describe('TimelineTime', () => {
     render(<TimelineTime date="2024-01-01">Custom Date</TimelineTime>);
     expect(screen.getByText('Custom Date')).toBeInTheDocument();
   });
+
+  // jest.global-setup.js sets TZ=America/New_York, so these catch server/client drift.
+  it('formats the same calendar day in every time zone', () => {
+    render(<TimelineTime date="2024-01-01" />);
+    expect(screen.getByText('Jan 01, 2024')).toBeInTheDocument();
+  });
+
+  it('reads a date-time string without an offset as UTC', () => {
+    const { container } = render(<TimelineTime date="2024-01-01T23:30:00" />);
+    expect(screen.getByText('Jan 01, 2024')).toBeInTheDocument();
+    expect(container.querySelector('time')).toHaveAttribute('dateTime', '2024-01-01T23:30:00.000Z');
+  });
+
+  it('renders without throwing for an invalid date', () => {
+    const { container } = render(<TimelineTime date="not-a-date" />);
+    expect(container.querySelector('time')).not.toHaveAttribute('dateTime');
+  });
 });
 
 describe('Timeline', () => {
@@ -134,7 +151,7 @@ describe('TimelineLayout', () => {
   it('applies custom colors correctly', () => {
     const { container } = render(
       <TimelineLayout
-        items={mockItems.map(item => ({ ...item, color: undefined }))}
+        items={mockItems.map((item) => ({ ...item, color: undefined }))}
         iconColor="accent"
         connectorColor="accent"
       />,
