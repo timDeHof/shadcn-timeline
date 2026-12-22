@@ -39,10 +39,16 @@ describe('TimelineTime', () => {
     expect(screen.getByText('Custom Date')).toBeInTheDocument();
   });
 
-  // Run under a non-UTC TZ (e.g. TZ=America/New_York) to catch server/client drift.
+  // jest.global-setup.js sets TZ=America/New_York, so these catch server/client drift.
   it('formats the same calendar day in every time zone', () => {
     render(<TimelineTime date="2024-01-01" />);
     expect(screen.getByText('Jan 01, 2024')).toBeInTheDocument();
+  });
+
+  it('reads a date-time string without an offset as UTC', () => {
+    const { container } = render(<TimelineTime date="2024-01-01T23:30:00" />);
+    expect(screen.getByText('Jan 01, 2024')).toBeInTheDocument();
+    expect(container.querySelector('time')).toHaveAttribute('dateTime', '2024-01-01T23:30:00.000Z');
   });
 
   it('renders without throwing for an invalid date', () => {

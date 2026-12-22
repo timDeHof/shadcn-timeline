@@ -283,7 +283,14 @@ const defaultDateFormat: Intl.DateTimeFormatOptions = {
 
 const TimelineTime = React.forwardRef<HTMLTimeElement, TimelineTimeProps>(
   ({ className, date, format, children, ...props }, ref) => {
-    const dateObj = date ? new Date(date) : undefined;
+    // An ISO date-time without an offset parses in the local zone, so read it as UTC instead.
+    const dateObj = date
+      ? new Date(
+          typeof date === 'string' && /T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(date)
+            ? `${date}Z`
+            : date,
+        )
+      : undefined;
     const isValid = dateObj !== undefined && !isNaN(dateObj.getTime());
 
     const formattedDate = React.useMemo(() => {
