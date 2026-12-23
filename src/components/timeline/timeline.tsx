@@ -217,7 +217,9 @@ const TimelineItem = React.forwardRef<HTMLLIElement, TimelineItemProps>(
           <div className="relative z-10">
             <TimelineIcon icon={icon} color={iconColor} status={status} iconSize={iconsize} />
           </div>
-          {showConnector && <div className="mt-2 h-16 w-0.5 bg-border" />}
+          {showConnector && (
+            <TimelineConnector status={status} color={connectorColor} className="mt-2 h-16" />
+          )}
         </div>
 
         {/* Content */}
@@ -328,7 +330,7 @@ const TimelineConnector = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement> & {
     status?: 'completed' | 'in-progress' | 'pending';
-    color?: 'primary' | 'secondary' | 'muted' | 'accent';
+    color?: TimelineColor;
   }
 >(({ className, status = 'completed', color, ...props }, ref) => (
   <div
@@ -340,6 +342,7 @@ const TimelineConnector = React.forwardRef<
         'bg-muted': color === 'muted' || (!color && status === 'pending'),
         'bg-secondary': color === 'secondary',
         'bg-accent': color === 'accent',
+        'bg-destructive': color === 'destructive',
         'bg-gradient-to-b from-primary to-muted': !color && status === 'in-progress',
       },
       className,
