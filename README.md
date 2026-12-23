@@ -86,10 +86,12 @@ export default function Example() {
 | title       | string                                          | -           | Title of the event       |
 | description | string                                          | -           | Description of the event |
 | icon        | ReactNode                                       | -           | Custom icon              |
-| iconColor   | 'primary' \| 'secondary' \| 'muted' \| 'accent' | 'primary'   | Color theme of the icon  |
+| iconColor   | 'primary' \| 'secondary' \| 'muted' \| 'accent' | from status | Color theme of the icon  |
 | status      | 'completed' \| 'in-progress' \| 'pending'       | 'completed' | Current status           |
 | loading     | boolean                                         | false       | Show loading state       |
 | error       | string                                          | -           | Show error state         |
+
+Without `iconColor`, the icon color follows `status`: completed is `primary`, in-progress is `secondary`, and pending is `muted`. Set `iconColor="primary"` to make every icon primary.
 
 ### TimelineTime
 

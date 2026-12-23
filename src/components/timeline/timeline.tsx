@@ -181,7 +181,7 @@ const TimelineItem = React.forwardRef<HTMLLIElement, TimelineItemProps>(
         >
           <div className="grid grid-cols-[minmax(auto,8rem)_auto_1fr] items-start px-4">
             <div className="pr-4 text-right">
-              <TimelineTime className="text-destructive">{date}</TimelineTime>
+              <TimelineTime className="text-destructive" date={date} />
             </div>
 
             <div className="mx-3 flex flex-col items-center justify-start gap-y-2">
@@ -209,7 +209,7 @@ const TimelineItem = React.forwardRef<HTMLLIElement, TimelineItemProps>(
       >
         {/* Date */}
         <div className="flex flex-col justify-start pt-1">
-          <TimelineTime className="pr-4 text-right">{date}</TimelineTime>
+          <TimelineTime className="pr-4 text-right" date={date} />
         </div>
 
         {/* Timeline dot and connector */}
@@ -370,10 +370,17 @@ const TimelineTitle = React.forwardRef<
 ));
 TimelineTitle.displayName = 'TimelineTitle';
 
+const statusColors = {
+  completed: 'primary',
+  'in-progress': 'secondary',
+  pending: 'muted',
+  error: 'destructive',
+} as const;
+
 const TimelineIcon = ({
   icon,
-  color = 'primary',
   status = 'completed',
+  color = statusColors[status],
   iconSize = 'md',
 }: {
   icon?: React.ReactNode;

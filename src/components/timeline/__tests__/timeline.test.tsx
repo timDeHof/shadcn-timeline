@@ -34,6 +34,13 @@ describe('TimelineTime', () => {
     expect(timeElement).toHaveAttribute('dateTime', '2024-01-01T00:00:00.000Z');
   });
 
+  it('renders nothing instead of crashing on an invalid date', () => {
+    const { container } = render(<TimelineTime date="not a date" />);
+    const timeElement = container.querySelector('time');
+    expect(timeElement).not.toHaveAttribute('dateTime');
+    expect(timeElement).toBeEmptyDOMElement();
+  });
+
   it('renders children if provided', () => {
     render(<TimelineTime date="2024-01-01">Custom Date</TimelineTime>);
     expect(screen.getByText('Custom Date')).toBeInTheDocument();
@@ -49,6 +56,11 @@ describe('TimelineTime', () => {
     const { container } = render(<TimelineTime date="2024-01-01T23:30:00" />);
     expect(screen.getByText('Jan 01, 2024')).toBeInTheDocument();
     expect(container.querySelector('time')).toHaveAttribute('dateTime', '2024-01-01T23:30:00.000Z');
+  });
+
+  it('formats a UTC timestamp the same on a UTC server and a New York browser', () => {
+    render(<TimelineTime date="2024-01-01T00:00:00Z" />);
+    expect(screen.getByText('Jan 01, 2024')).toBeInTheDocument();
   });
 
   it('renders without throwing for an invalid date', () => {
@@ -79,7 +91,24 @@ describe('Timeline', () => {
 
     expect(screen.getByText('Test Event')).toBeInTheDocument();
     expect(screen.getByText('Test Description')).toBeInTheDocument();
-    expect(screen.getByText('2024-01-01')).toBeInTheDocument();
+    // Date-only strings must not shift a day in time zones west of UTC (jest runs in New York).
+    expect(screen.getByText('Jan 01, 2024')).toHaveAttribute(
+      'dateTime',
+      '2024-01-01T00:00:00.000Z',
+    );
+  });
+
+  it('colors the icon by status when no iconColor is given', () => {
+    const { container } = render(
+      <Timeline>
+        <TimelineItem title="Done" status="completed" />
+        <TimelineItem title="Later" status="pending" />
+      </Timeline>,
+    );
+
+    const icons = container.querySelectorAll('.rounded-full.ring-8');
+    expect(icons[0]).toHaveClass('bg-primary');
+    expect(icons[1]).toHaveClass('bg-muted');
   });
 
   it('renders loading state correctly', () => {
@@ -157,8 +186,32 @@ describe('TimelineLayout', () => {
       />,
     );
 
-    const iconContainer = container.querySelector('.text-destructive-foreground');
+    const iconContainer = container.querySelector('.bg-accent.text-accent-foreground');
     expect(iconContainer).toBeInTheDocument();
+  });
+
+  it('passes item status through to the icon', () => {
+    const { container } = render(
+      <TimelineLayout
+        items={[{ id: 1, date: '2024-01-01', title: 'x', description: 'd', status: 'pending' }]}
+      />,
+    );
+
+    expect(container.querySelector('.rounded-full.ring-8')).toHaveClass('bg-muted');
+  });
+
+  it('passes item loading and error states through', () => {
+    render(
+      <TimelineLayout
+        items={[
+          { id: 1, date: '2024-01-01', title: 'a', description: 'd', loading: true },
+          { id: 2, date: '2024-01-02', title: 'b', description: 'd', error: 'Failed to load' },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Failed to load');
   });
 
   it('handles animation prop', () => {
