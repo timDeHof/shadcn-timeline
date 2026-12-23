@@ -111,6 +111,50 @@ describe('Timeline', () => {
     expect(icons[1]).toHaveClass('bg-muted');
   });
 
+  it.each([
+    ['primary', 'bg-primary'],
+    ['secondary', 'bg-secondary'],
+    ['muted', 'bg-muted'],
+    ['accent', 'bg-accent'],
+    ['destructive', 'bg-destructive'],
+  ] as const)(
+    'applies %s connectorColor to the connector line',
+    (connectorColor, expectedClass) => {
+      const { container } = render(
+        <Timeline>
+          <TimelineItem title="Colored connector" connectorColor={connectorColor} />
+          <TimelineItem title="Following event" />
+        </Timeline>,
+      );
+
+      const connector = container.querySelector('.w-0\\.5');
+      expect(connector).toBeInTheDocument();
+      expect(connector).toHaveClass(expectedClass);
+      expect(connector).not.toHaveClass('bg-border');
+    },
+  );
+
+  it.each([
+    ['completed', ['bg-primary']],
+    ['pending', ['bg-muted']],
+    ['in-progress', ['bg-gradient-to-b', 'from-primary', 'to-muted']],
+  ] as const)(
+    'colors the connector according to %s status when no connectorColor is given',
+    (status, expectedClasses) => {
+      const { container } = render(
+        <Timeline>
+          <TimelineItem title="Status connector" status={status} />
+          <TimelineItem title="Following event" />
+        </Timeline>,
+      );
+
+      const connector = container.querySelector('.w-0\\.5');
+      expect(connector).toBeInTheDocument();
+      expect(connector).toHaveClass(...expectedClasses);
+      expect(connector).not.toHaveClass('bg-border');
+    },
+  );
+
   it('renders loading state correctly', () => {
     render(
       <Timeline>
@@ -188,6 +232,7 @@ describe('TimelineLayout', () => {
 
     const iconContainer = container.querySelector('.bg-accent.text-accent-foreground');
     expect(iconContainer).toBeInTheDocument();
+    expect(container.querySelector('.w-0\\.5')).toHaveClass('bg-accent');
   });
 
   it('passes item status through to the icon', () => {
