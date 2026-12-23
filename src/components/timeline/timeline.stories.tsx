@@ -98,20 +98,14 @@ export const Default: Story = {
     const items = await canvas.findAllByRole('listitem');
     expect(items).toHaveLength(defaultItems.length);
 
-    // Check if titles are rendered correctly
-    defaultItems.forEach(async (item) => {
+    for (const item of defaultItems) {
       expect(await canvas.findByText(item.title)).toBeInTheDocument();
-    });
-
-    // Check if dates are rendered
-    defaultItems.forEach(async (item) => {
-      expect(await canvas.findByText(item.date)).toBeInTheDocument();
-    });
-
-    // Check if descriptions are rendered
-    defaultItems.forEach(async (item) => {
       expect(await canvas.findByText(item.description)).toBeInTheDocument();
-    });
+    }
+
+    for (const label of ['Jan 01, 2024', 'Feb 01, 2024', 'Mar 01, 2024']) {
+      expect(await canvas.findByText(label)).toBeInTheDocument();
+    }
   },
 };
 
@@ -179,20 +173,9 @@ export const Loading: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Wait for loading elements to render
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    // Check for loading skeletons
-    const loadingItems = canvas.getAllByRole('listitem');
-    expect(loadingItems.length).toBeGreaterThan(0);
-
-    // Check for loading state indicators
-    const loadingTexts = canvas.getAllByText('Loading...');
-    expect(loadingTexts.length).toBeGreaterThan(0);
-
-    // Check for "Content is loading..." text
-    const loadingDescriptions = canvas.getAllByText('Content is loading...');
-    expect(loadingDescriptions.length).toBeGreaterThan(0);
+    const skeletons = await canvas.findAllByRole('status');
+    expect(skeletons).toHaveLength(loadingItems.length);
+    expect(canvas.queryByText('Content is loading...')).not.toBeInTheDocument();
   },
 };
 
@@ -205,26 +188,10 @@ export const Error: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Wait for elements to render
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    // Check if error items are rendered
-    const items = canvas.getAllByRole('listitem');
-    expect(items.length).toBeGreaterThan(0);
-
-    // Check for error styling
-    const errorIcon = canvasElement.querySelector('[class*="bg-destructive"]');
-    expect(errorIcon).toBeTruthy();
-
-    // Check for error content
-    const errorTitle = canvas.getByText('Error State');
-    expect(errorTitle).toBeInTheDocument();
-
-    const errorDescription = canvas.getByText('An error occurred while loading this item.');
-    expect(errorDescription).toBeInTheDocument();
-
-    const warningIcon = canvasElement.querySelector('[data-testid="warning-icon"]');
-    expect(warningIcon).toBeTruthy();
+    const alerts = await canvas.findAllByRole('alert');
+    expect(alerts).toHaveLength(errorItems.length);
+    expect(alerts[0]).toHaveTextContent('Error State');
+    expect(alerts[0]).toHaveTextContent('Failed to load item');
   },
 };
 

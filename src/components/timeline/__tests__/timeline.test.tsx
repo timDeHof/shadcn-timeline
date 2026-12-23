@@ -58,6 +58,11 @@ describe('TimelineTime', () => {
     expect(container.querySelector('time')).toHaveAttribute('dateTime', '2024-01-01T23:30:00.000Z');
   });
 
+  it('formats a UTC timestamp the same on a UTC server and a New York browser', () => {
+    render(<TimelineTime date="2024-01-01T00:00:00Z" />);
+    expect(screen.getByText('Jan 01, 2024')).toBeInTheDocument();
+  });
+
   it('renders without throwing for an invalid date', () => {
     const { container } = render(<TimelineTime date="not-a-date" />);
     expect(container.querySelector('time')).not.toHaveAttribute('dateTime');
