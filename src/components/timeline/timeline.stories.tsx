@@ -46,7 +46,7 @@ const meta = {
     connectorColor: {
       description: 'The color of the connector lines',
       control: 'select',
-      options: ['primary', 'secondary', 'muted', 'accent'],
+      options: ['primary', 'secondary', 'muted', 'accent', 'destructive'],
       defaultValue: 'primary',
       table: {
         type: { summary: 'string' },
@@ -84,7 +84,7 @@ const commonClasses = 'min-h-[600px] w-full max-w-2xl mx-auto p-8 flex items-cen
 
 export const Default: Story = {
   args: {
-    items: defaultItems.map(item => ({ ...item, color: undefined })),
+    items: defaultItems.map((item) => ({ ...item, color: undefined })),
     size: 'md',
     animate: true,
     iconColor: 'primary',

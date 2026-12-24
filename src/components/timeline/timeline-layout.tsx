@@ -3,7 +3,7 @@
 import React from 'react';
 import { Timeline, TimelineItem } from './timeline';
 import { motion } from 'framer-motion';
-import type { TimelineElement } from '@/types';
+import type { TimelineColor, TimelineElement } from '@/types';
 
 interface TimelineLayoutProps {
   items: TimelineElement[];
@@ -11,7 +11,7 @@ interface TimelineLayoutProps {
   iconColor?: 'primary' | 'secondary' | 'muted' | 'accent';
   customIcon?: React.ReactNode;
   animate?: boolean;
-  connectorColor?: 'primary' | 'secondary' | 'muted' | 'accent';
+  connectorColor?: TimelineColor;
   className?: string;
 }
 
