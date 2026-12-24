@@ -151,7 +151,9 @@ describe('Timeline', () => {
       const connector = container.querySelector('.w-0\\.5');
       expect(connector).toBeInTheDocument();
       expect(connector).toHaveClass(...expectedClasses);
-      expect(connector).not.toHaveClass(...unexpectedClasses);
+      unexpectedClasses.forEach((unexpectedClass) => {
+        expect(connector).not.toHaveClass(unexpectedClass);
+      });
     },
   );
 
