@@ -235,6 +235,17 @@ describe('TimelineLayout', () => {
     expect(container.querySelector('.w-0\\.5')).toHaveClass('bg-accent');
   });
 
+  it('accepts destructive connectorColor', () => {
+    const { container } = render(
+      <TimelineLayout
+        items={mockItems.map((item) => ({ ...item, color: undefined }))}
+        connectorColor="destructive"
+      />,
+    );
+
+    expect(container.querySelector('.w-0\\.5')).toHaveClass('bg-destructive');
+  });
+
   it('passes item status through to the icon', () => {
     const { container } = render(
       <TimelineLayout
