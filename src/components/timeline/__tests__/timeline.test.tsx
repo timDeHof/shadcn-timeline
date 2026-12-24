@@ -135,12 +135,12 @@ describe('Timeline', () => {
   );
 
   it.each([
-    ['completed', ['bg-primary']],
-    ['pending', ['bg-muted']],
-    ['in-progress', ['bg-gradient-to-b', 'from-primary', 'to-muted']],
+    ['completed', ['bg-primary'], ['bg-border']],
+    ['pending', ['bg-border'], ['bg-muted']],
+    ['in-progress', ['bg-gradient-to-b', 'from-primary', 'to-border'], ['to-muted', 'bg-border']],
   ] as const)(
-    'colors the connector according to %s status when no connectorColor is given',
-    (status, expectedClasses) => {
+    'keeps the %s status connector visible when no connectorColor is given',
+    (status, expectedClasses, unexpectedClasses) => {
       const { container } = render(
         <Timeline>
           <TimelineItem title="Status connector" status={status} />
@@ -151,7 +151,7 @@ describe('Timeline', () => {
       const connector = container.querySelector('.w-0\\.5');
       expect(connector).toBeInTheDocument();
       expect(connector).toHaveClass(...expectedClasses);
-      expect(connector).not.toHaveClass('bg-border');
+      expect(connector).not.toHaveClass(...unexpectedClasses);
     },
   );
 

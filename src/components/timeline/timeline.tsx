@@ -339,11 +339,12 @@ const TimelineConnector = React.forwardRef<
       'w-0.5',
       {
         'bg-primary': color === 'primary' || (!color && status === 'completed'),
-        'bg-muted': color === 'muted' || (!color && status === 'pending'),
+        'bg-muted': color === 'muted',
+        'bg-border': !color && status === 'pending',
         'bg-secondary': color === 'secondary',
         'bg-accent': color === 'accent',
         'bg-destructive': color === 'destructive',
-        'bg-gradient-to-b from-primary to-muted': !color && status === 'in-progress',
+        'bg-gradient-to-b from-primary to-border': !color && status === 'in-progress',
       },
       className,
     )}
