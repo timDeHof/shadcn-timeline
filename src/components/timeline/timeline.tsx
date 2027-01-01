@@ -106,6 +106,12 @@ interface TimelineItemProps extends Omit<HTMLMotionProps<'li'>, 'ref'> {
   error?: string;
 }
 
+const statusLabels = {
+  completed: 'Completed',
+  'in-progress': 'In progress',
+  pending: 'Pending',
+} as const;
+
 const TimelineItem = React.forwardRef<HTMLLIElement, TimelineItemProps>(
   (
     {
@@ -115,7 +121,7 @@ const TimelineItem = React.forwardRef<HTMLLIElement, TimelineItemProps>(
       description,
       icon,
       iconColor,
-      status = 'completed',
+      status: statusProp,
       connectorColor,
       showConnector = true,
       iconsize,
@@ -132,6 +138,7 @@ const TimelineItem = React.forwardRef<HTMLLIElement, TimelineItemProps>(
     },
     ref,
   ) => {
+    const status = statusProp ?? 'completed';
     const commonClassName = cn('relative w-full mb-8 last:mb-0', className);
 
     // Loading State
@@ -227,6 +234,8 @@ const TimelineItem = React.forwardRef<HTMLLIElement, TimelineItemProps>(
           <TimelineHeader>
             <TimelineTitle>{title}</TimelineTitle>
           </TimelineHeader>
+          {/* Color alone shows the status, so say it too. Items without a status stay silent. */}
+          {statusProp && <span className="sr-only">{statusLabels[statusProp]}</span>}
           <TimelineDescription>{description}</TimelineDescription>
         </TimelineContent>
       </div>

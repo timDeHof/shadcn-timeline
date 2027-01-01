@@ -112,6 +112,26 @@ describe('Timeline', () => {
   });
 
   it.each([
+    ['completed', 'Completed'],
+    ['in-progress', 'In progress'],
+    ['pending', 'Pending'],
+  ] as const)('tells screen readers that an item is %s', (status, label) => {
+    render(
+      <Timeline>
+        <TimelineItem title="Event" status={status} />
+      </Timeline>,
+    );
+
+    expect(screen.getByText(label)).toHaveClass('sr-only');
+  });
+
+  it('adds no status text when status is not set', () => {
+    render(<TimelineLayout items={[{ ...mockItems[0], status: undefined }]} />);
+
+    expect(screen.queryByText('Completed')).not.toBeInTheDocument();
+  });
+
+  it.each([
     ['primary', 'bg-primary'],
     ['secondary', 'bg-secondary'],
     ['muted', 'bg-muted'],

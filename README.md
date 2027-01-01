@@ -15,7 +15,7 @@ Just copy and paste to your project and customize to your needs. The code is you
 ## Features
 
 - 🎨 Customizable appearance with different sizes and colors
-- ♿️ Fully accessible with ARIA attributes
+- ♿️ Screen readers hear each item's status, and the step in progress is marked as current
 - 🔄 Loading and error states
 - 🎭 Smooth animations with Framer Motion
 - 📱 Responsive design
@@ -92,6 +92,8 @@ export default function Example() {
 | error       | string                                          | -           | Show error state         |
 
 Without `iconColor`, the icon color follows `status`: completed is `primary`, in-progress is `secondary`, and pending is `muted`. Set `iconColor="primary"` to make every icon primary.
+
+When you set `status`, screen readers also hear "Completed", "In progress" or "Pending". Without it, they hear no status. To translate these words, edit `statusLabels` in `timeline.tsx`.
 
 ### TimelineTime
 
