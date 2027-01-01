@@ -243,6 +243,23 @@ describe('TimelineLayout', () => {
     expect(items[1]).toHaveTextContent('Test Event');
   });
 
+  it('puts only list items directly inside the list', () => {
+    render(
+      <TimelineLayout
+        items={[
+          ...mockItems,
+          { ...mockItems[0], id: 3, loading: true },
+          { ...mockItems[0], id: 4, error: 'Failed to load' },
+        ]}
+      />,
+    );
+
+    const children = Array.from(screen.getByLabelText('Timeline').children);
+    expect(children.map((child) => child.tagName)).toEqual(['LI', 'LI', 'LI', 'LI']);
+    // A role on the li itself would stop it counting as a list item
+    expect(screen.getAllByRole('listitem')).toHaveLength(4);
+  });
+
   it('applies custom colors correctly', () => {
     const { container } = render(
       <TimelineLayout
