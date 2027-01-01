@@ -127,12 +127,8 @@ const TimelineItem = React.forwardRef<HTMLLIElement, TimelineItemProps>(
       iconsize,
       loading,
       error,
-      // Omit unused Framer Motion props
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       initial,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       animate,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       transition,
       ...props
     },
@@ -147,12 +143,15 @@ const TimelineItem = React.forwardRef<HTMLLIElement, TimelineItemProps>(
         <motion.li
           ref={ref}
           className={commonClassName}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          role="status"
+          initial={initial ?? { opacity: 0 }}
+          animate={animate ?? { opacity: 1 }}
+          transition={transition}
           {...props}
         >
-          <div className="grid grid-cols-[minmax(auto,8rem)_auto_1fr] items-start px-4">
+          <div
+            role="status"
+            className="grid grid-cols-[minmax(auto,8rem)_auto_1fr] items-start px-4"
+          >
             <div className="pr-4 text-right">
               <div className="h-4 w-24 animate-pulse rounded bg-muted" />
             </div>
@@ -181,12 +180,15 @@ const TimelineItem = React.forwardRef<HTMLLIElement, TimelineItemProps>(
         <motion.li
           ref={ref}
           className={cn(commonClassName, 'border border-destructive/50 bg-destructive/10')}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          role="alert"
+          initial={initial ?? { opacity: 0 }}
+          animate={animate ?? { opacity: 1 }}
+          transition={transition}
           {...props}
         >
-          <div className="grid grid-cols-[minmax(auto,8rem)_auto_1fr] items-start px-4">
+          <div
+            role="alert"
+            className="grid grid-cols-[minmax(auto,8rem)_auto_1fr] items-start px-4"
+          >
             <div className="pr-4 text-right">
               <TimelineTime className="text-destructive" date={date} />
             </div>
@@ -241,39 +243,17 @@ const TimelineItem = React.forwardRef<HTMLLIElement, TimelineItemProps>(
       </div>
     );
 
-    // Filter out Framer Motion specific props
-    const {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      style,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      onDrag,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      onDragStart,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      onDragEnd,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      onAnimationStart,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      onAnimationComplete,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      transformTemplate,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      whileHover,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      whileTap,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      whileDrag,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      whileFocus,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      whileInView,
-      ...filteredProps
-    } = props;
-
     return (
-      <li ref={ref} className={commonClassName} {...filteredProps}>
+      <motion.li
+        ref={ref}
+        className={commonClassName}
+        initial={initial}
+        animate={animate}
+        transition={transition}
+        {...props}
+      >
         {content}
-      </li>
+      </motion.li>
     );
   },
 );
